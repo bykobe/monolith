@@ -4,7 +4,7 @@ import { BrandProvider } from '../context/BrandContext';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Symbl — Brand Guidelines & Identity Studio',
+  title: 'Monolith — Brand Guidelines & Identity Studio',
   description:
     'Interactive brand guidelines, logo stress-tester, WCAG color system, typography playground, 3D logo stage, and studio asset export hub inspired by Symbl.space.',
   openGraph: {
