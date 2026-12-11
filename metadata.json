@@ -1,0 +1,6 @@
+{
+  "name": "Symbl — Brand Guidelines & Identity Studio",
+  "description": "Interactive brand guidelines, logo stress-tester, WCAG color system, typography playground, and studio asset export hub inspired by Symbl.space.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
