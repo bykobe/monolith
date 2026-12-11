@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
 import type { BrandPageId, BrandProfile, ColorSwatch, EditorMode, VisionMode } from '../../types/brand';
@@ -105,7 +107,7 @@ export function ColorPages({
             return (
               <div
                 key={swatch.id}
-                className="border border-black/10 p-7 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 min-h-[168px] relative"
+                className="symbl-swatch-card p-7 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6 min-h-[168px] relative"
                 style={{ backgroundColor: swatch.hex, color: ink }}
               >
                 {editorMode === 'editor' && brand.colors.length > 2 && (

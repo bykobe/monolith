@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { BrandPageId, BrandProfile, EditorMode, FontPairing } from '../../types/brand';

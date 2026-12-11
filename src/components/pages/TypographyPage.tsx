@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import type { BrandProfile, EditorMode, FontPairing } from '../../types/brand';
 import { FONT_PAIRINGS } from '../../data/defaultBrand';

@@ -1,4 +1,7 @@
-import { useRef, useState } from 'react';
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { Plus, X } from 'lucide-react';
 import { PRESET_SYMBOLS, SYMBL_HEAD_MARK_SVG } from '../data/defaultBrand';
 import { sanitizeSvgMarkup } from '../utils/brandExporters';
@@ -20,6 +23,26 @@ export function NewBrandbookModal({ onClose, onCreate }: NewBrandbookModalProps)
 
   const symbolInputRef = useRef<HTMLInputElement>(null);
   const wordmarkInputRef = useRef<HTMLInputElement>(null);
+  const modalCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !modalCardRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(modalCardRef.current, {
+        y: 16,
+        scale: 0.985,
+        opacity: 0,
+        duration: 0.24,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, modalCardRef);
+    return () => ctx.revert();
+  }, []);
 
   const handleSvgFile = (
     file: File | undefined,
@@ -70,7 +93,10 @@ export function NewBrandbookModal({ onClose, onCreate }: NewBrandbookModalProps)
       aria-modal="true"
       aria-label="New brandbook"
     >
-      <div className="w-full max-w-[820px] bg-[#F4F4F4] grid grid-cols-1 md:grid-cols-2 shadow-2xl overflow-hidden">
+      <div
+        ref={modalCardRef}
+        className="w-full max-w-[820px] bg-[#F4F4F4] grid grid-cols-1 md:grid-cols-2 shadow-2xl overflow-hidden"
+      >
         {/* Left Creation Form */}
         <form onSubmit={handleSubmit} className="p-7 sm:p-8 flex flex-col justify-between">
           <div>

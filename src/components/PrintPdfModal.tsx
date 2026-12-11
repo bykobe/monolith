@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Printer, X } from 'lucide-react';
 import type { BrandProfile, FontPairing } from '../types/brand';

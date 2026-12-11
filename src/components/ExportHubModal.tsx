@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Archive, Check, Copy, Download, Printer, X } from 'lucide-react';
 import type { BrandProfile, FontPairing } from '../types/brand';

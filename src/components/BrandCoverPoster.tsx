@@ -1,3 +1,5 @@
+'use client';
+
 import { isLightColor } from '../utils/colorMath';
 import { SvgSymbol } from './SvgSymbol';
 
@@ -34,7 +36,7 @@ export function BrandCoverPoster({
 
   return (
     <div
-      className={`aspect-[3/4] relative overflow-hidden select-none flex flex-col justify-between ${pad} ${className}`}
+      className={`symbl-cover-poster aspect-[3/4] relative overflow-hidden select-none flex flex-col justify-between ${pad} ${className}`}
       style={{
         backgroundColor: color,
         color: ink,
@@ -53,13 +55,7 @@ export function BrandCoverPoster({
         >
           Aa
         </span>
-        <span
-          className="text-[6px] tracking-[0.09em] uppercase opacity-55 leading-none whitespace-nowrap"
-          style={{
-            writingMode: 'vertical-rl',
-            transform: 'rotate(180deg)',
-          }}
-        >
+        <span className="symbl-cover-spine text-[6px] tracking-[0.09em] uppercase opacity-55 leading-none whitespace-nowrap">
           BRANDBOOK — {cleanLabel}
         </span>
       </div>

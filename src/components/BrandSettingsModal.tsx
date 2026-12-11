@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, useState } from 'react';
 import { Trash2, Upload, X } from 'lucide-react';
 import type { BrandProfile } from '../types/brand';

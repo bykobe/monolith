@@ -1,4 +1,7 @@
-import { useState } from 'react';
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { HelpCircle, MoreHorizontal, X } from 'lucide-react';
 import type { BrandFilter, BrandProfile } from '../types/brand';
 import { FONT_PAIRINGS, SYMBL_HEAD_MARK_SVG } from '../data/defaultBrand';
@@ -40,6 +43,7 @@ export function DashboardView({
   const [showOwnerPopover, setShowOwnerPopover] = useState(false);
   const [ownerDraft, setOwnerDraft] = useState(studioOwner);
   const [showTourModal, setShowTourModal] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const visibleBooks = filterBrandbooks(brandbooks, filter);
   const draftCount = brandbooks.filter((b) => b.status === 'draft').length;
@@ -49,10 +53,37 @@ export function DashboardView({
   const getPairingFont = (pairingId: string) =>
     FONT_PAIRINGS.find((p) => p.id === pairingId)?.displayFont || 'DM Sans';
 
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !containerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-gsap-header]', {
+        y: 10,
+        opacity: 0,
+        duration: 0.28,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('[data-gsap-card]', {
+        y: 14,
+        opacity: 0,
+        duration: 0.3,
+        stagger: 0.055,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [filter]);
+
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#F4F4F4] text-[#111111]">
+    <div ref={containerRef} className="symbl-dashboard">
       {/* Left White Sidebar */}
-      <aside className="w-full md:w-[236px] shrink-0 bg-white border-b md:border-b-0 md:border-r border-[#EAEAEA] px-6 py-6 flex flex-col justify-between">
+      <aside className="symbl-sidebar w-full md:w-[236px] shrink-0 px-6 py-6 flex flex-col justify-between">
         <div>
           <button
             type="button"
@@ -92,7 +123,7 @@ export function DashboardView({
 
         <div className="hidden md:flex flex-col gap-3.5 mt-10">
           {showAiCard && primaryForAi && (
-            <div className="bg-[#0A0A0A] text-white p-4 relative">
+            <div className="symbl-ai-card p-4 relative">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <SvgSymbol svg={SYMBL_HEAD_MARK_SVG} className="w-5 h-5 text-white" />
@@ -117,7 +148,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onOpenExportModal(primaryForAi)}
-                className="w-full bg-white text-[#111111] py-2 text-[13px] font-medium hover:bg-[#EAEAEA] transition-colors cursor-pointer whitespace-nowrap"
+                className="symbl-ai-cta w-full bg-white text-[#111111] py-2 text-[13px] font-medium cursor-pointer whitespace-nowrap"
               >
                 Connect your AI
               </button>
@@ -199,20 +230,23 @@ export function DashboardView({
 
         {/* Title & Count */}
         <div className="max-w-[1060px] w-full">
-          <h1 className="font-editorial text-[40px] sm:text-[46px] font-normal tracking-[-0.025em] leading-[1.05] text-[#111111]">
-            Brandbooks
-          </h1>
-          <p className="text-[13px] text-[#7D7D7D] mt-2 tabular-nums">
-            {draftCount}/10 drafts · {publishedCount} published
-          </p>
+          <div data-gsap-header>
+            <h1 className="font-editorial text-[40px] sm:text-[46px] font-normal tracking-[-0.025em] leading-[1.05] text-[#111111]">
+              Brandbooks
+            </h1>
+            <p className="text-[13px] text-[#7D7D7D] mt-2 tabular-nums">
+              {draftCount}/10 drafts · {publishedCount} published
+            </p>
+          </div>
 
           {/* 2-Column Workspace Grid */}
           <div className="mt-7 grid grid-cols-1 lg:grid-cols-[292px_1fr] gap-4 items-start">
             {/* Left New Brandbook Card */}
             <button
               type="button"
+              data-gsap-card
               onClick={onOpenNewModal}
-              className="w-full bg-[#080808] text-white p-6 flex flex-col justify-between min-h-[420px] text-left hover:bg-[#111111] transition-colors cursor-pointer group"
+              className="symbl-new-card w-full p-6 flex flex-col justify-between min-h-[420px] text-left cursor-pointer group"
             >
               <div className="w-full flex items-center justify-center py-6">
                 <BrandCoverPoster
@@ -221,7 +255,7 @@ export function DashboardView({
                   symbolSvg={SYMBL_HEAD_MARK_SVG}
                   displayFont="DM Sans"
                   size="md"
-                  className="w-[144px] transition-transform duration-200 group-hover:-translate-y-1"
+                  className="w-[144px]"
                 />
               </div>
 
@@ -257,7 +291,8 @@ export function DashboardView({
                   return (
                     <article
                       key={book.id}
-                      className="bg-white border border-[#EAEAEA] hover:border-[#C8C8C8] transition-colors p-4 sm:p-5 flex items-stretch gap-5 relative"
+                      data-gsap-card
+                      className="symbl-brand-card p-4 sm:p-5 flex items-stretch gap-5 relative"
                     >
                       <button
                         type="button"

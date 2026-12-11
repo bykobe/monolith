@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, useState } from 'react';
 import { Download, Pencil } from 'lucide-react';
 import type { BrandPageId, BrandProfile, EditorMode, FontPairing } from '../../types/brand';

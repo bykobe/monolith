@@ -1,3 +1,6 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import { useRef, useState } from 'react';
 import { Download, Pencil, Upload, X } from 'lucide-react';
 import type { BrandPageId, BrandProfile, EditorMode, FontPairing } from '../../types/brand';
@@ -10,6 +13,18 @@ import {
   sanitizeSvgMarkup,
 } from '../../utils/brandExporters';
 import { SvgSymbol } from '../SvgSymbol';
+
+const Logo3DStage = dynamic(
+  () => import('../three/Logo3DStage').then((m) => m.Logo3DStage),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="bg-[#0E0F13] min-h-[430px] flex items-center justify-center text-white/60 text-[13px]">
+        Initializing 3D Studio Stage...
+      </div>
+    ),
+  }
+);
 
 interface SymbolPagesProps {
   page: BrandPageId;
@@ -30,9 +45,6 @@ export function SymbolPages({
   const [svgDraft, setSvgDraft] = useState(brand.symbolSvg);
   const [blurPx, setBlurPx] = useState(0);
   const [clearspaceScale, setClearspaceScale] = useState<0.5 | 1 | 1.5>(1);
-  const [tiltX, setTiltX] = useState(14);
-  const [tiltY, setTiltY] = useState(-18);
-  const [finish3d, setFinish3d] = useState<'obsidian' | 'accent' | 'chrome'>('accent');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const slug = brand.slug || 'brand';
@@ -475,97 +487,18 @@ export function SymbolPages({
     );
   }
 
-  /* 8. Symbol -> 3D Logo */
+  /* 8. Symbol -> 3D Logo (Three.js PBR Stage) */
   if (page === 'symbol-3d') {
-    const surfaceBg =
-      finish3d === 'obsidian'
-        ? '#080808'
-        : finish3d === 'chrome'
-          ? '#D4D6DC'
-          : brand.accentColor;
-    const fgColor =
-      finish3d === 'obsidian'
-        ? '#FFFFFF'
-        : finish3d === 'chrome'
-          ? '#111111'
-          : isLightColor(brand.accentColor)
-            ? '#0A0A0A'
-            : '#FFFFFF';
-
     return (
-      <div className="space-y-5">
-        <div
-          className="min-h-[380px] perspective-stage flex items-center justify-center p-12 border border-black/10"
-          style={{ backgroundColor: surfaceBg }}
-        >
-          <div
-            className="relative transition-transform duration-150"
-            style={{
-              transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
-              transformStyle: 'preserve-3d',
-            }}
-          >
-            {[6, 4, 2].map((depth) => (
-              <div
-                key={depth}
-                aria-hidden="true"
-                className="absolute inset-0 opacity-25"
-                style={{
-                  color: fgColor,
-                  transform: `translateZ(-${depth * 4}px) translate(${depth}px, ${depth}px)`,
-                }}
-              >
-                <SvgSymbol svg={brand.symbolSvg} className="w-32 h-32 sm:w-40 sm:h-40" />
-              </div>
-            ))}
-            <div style={{ color: fgColor }} className="relative">
-              <SvgSymbol svg={brand.symbolSvg} className="w-32 h-32 sm:w-40 sm:h-40" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white border border-[#EAEAEA] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            {(['accent', 'obsidian', 'chrome'] as const).map((mat) => (
-              <button
-                key={mat}
-                type="button"
-                onClick={() => setFinish3d(mat)}
-                className={`px-3.5 py-1.5 text-[12.5px] capitalize border cursor-pointer ${
-                  finish3d === mat
-                    ? 'bg-[#111111] text-white border-[#111111]'
-                    : 'bg-white text-[#555555] border-[#DEDEDE]'
-                }`}
-              >
-                {mat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-5">
-            <label className="flex items-center gap-2 text-[12px] text-[#666666]">
-              <span>X</span>
-              <input
-                type="range"
-                min={-30}
-                max={30}
-                value={tiltX}
-                onChange={(e) => setTiltX(Number(e.target.value))}
-                className="w-24 accent-[#111111]"
-              />
-            </label>
-            <label className="flex items-center gap-2 text-[12px] text-[#666666]">
-              <span>Y</span>
-              <input
-                type="range"
-                min={-35}
-                max={35}
-                value={tiltY}
-                onChange={(e) => setTiltY(Number(e.target.value))}
-                className="w-24 accent-[#111111]"
-              />
-            </label>
-          </div>
+      <div className="space-y-4">
+        <Logo3DStage
+          symbolSvg={brand.symbolSvg}
+          accentColor={brand.accentColor}
+          brandName={brand.name}
+        />
+        <div className="flex items-center justify-between text-[12px] text-[#777777]">
+          <span>Interactive WebGL extrusion · Drag to orbit, scroll to zoom</span>
+          <span className="font-mono-spec">PBR · RoomEnvironment</span>
         </div>
       </div>
     );

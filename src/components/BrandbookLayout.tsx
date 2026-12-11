@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from 'react';
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import gsap from 'gsap';
 import {
   ArrowLeft,
   ArrowRight,
@@ -47,10 +50,38 @@ export function BrandbookLayout({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<'symbol' | 'logotype' | 'colors', boolean>>({
-    symbol: true,
-    logotype: false,
-    colors: false,
+    symbol: activePage.startsWith('symbol-'),
+    logotype: activePage.startsWith('logotype-'),
+    colors: activePage.startsWith('colors-'),
   });
+  const pageContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setOpenGroups((prev) => ({
+      symbol: activePage.startsWith('symbol-') ? true : prev.symbol,
+      logotype: activePage.startsWith('logotype-') ? true : prev.logotype,
+      colors: activePage.startsWith('colors-') ? true : prev.colors,
+    }));
+  }, [activePage]);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !pageContainerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-gsap-page]', {
+        y: 12,
+        opacity: 0,
+        duration: 0.28,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }, pageContainerRef);
+
+    return () => ctx.revert();
+  }, [activePage]);
 
   const lightGround = isLightColor(brand.accentColor);
   const primaryInk = lightGround ? '#0D0E11' : '#FFFFFF';
@@ -297,7 +328,7 @@ export function BrandbookLayout({
   );
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#F4F4F4] text-[#111111]">
+    <div className="symbl-brandbook-shell">
       {/* Mobile Compact Header */}
       <div
         className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-black/10"
@@ -366,7 +397,7 @@ export function BrandbookLayout({
       {/* Desktop Brand-Colored Sidebar */}
       {!sidebarCollapsed ? (
         <aside
-          className="hidden md:block w-[248px] shrink-0 sticky top-0 h-screen relative transition-colors"
+          className="symbl-nav-rail hidden md:block w-[248px] shrink-0 sticky top-0 h-screen relative"
           style={{ backgroundColor: brand.accentColor }}
         >
           {renderSidebarNav()}
@@ -393,18 +424,23 @@ export function BrandbookLayout({
 
       {/* Main Minimalist Editorial Content Area */}
       <main className="flex-1 min-w-0 pb-28">
-        <div className="max-w-[920px] mx-auto px-6 sm:px-12 lg:px-16 pt-10 sm:pt-14">
-          <h1 className="text-[38px] sm:text-[46px] font-normal tracking-[-0.03em] leading-[1.05] text-[#111111] mb-8 sm:mb-10">
-            {PAGE_TITLES[activePage]}
-          </h1>
+        <div
+          ref={pageContainerRef}
+          className="max-w-[920px] mx-auto px-6 sm:px-12 lg:px-16 pt-10 sm:pt-14"
+        >
+          <div data-gsap-page key={activePage}>
+            <h1 className="text-[38px] sm:text-[46px] font-normal tracking-[-0.03em] leading-[1.05] text-[#111111] mb-8 sm:mb-10">
+              {PAGE_TITLES[activePage]}
+            </h1>
 
-          {children}
+            {children}
+          </div>
         </div>
       </main>
 
       {/* Bottom Floating Symbl Dock */}
       <div
-        className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 max-w-[calc(100vw-24px)] ${
+        className={`symbl-dock fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 max-w-[calc(100vw-24px)] ${
           !sidebarCollapsed ? 'md:left-[calc(50%+124px)]' : ''
         }`}
       >

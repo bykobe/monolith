@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Grid } from 'lucide-react';
 import type { BrandProfile } from '../../types/brand';
@@ -10,15 +12,15 @@ interface VisualsPageProps {
 
 const STUDIO_PLATES = [
   {
-    src: '/src/assets/images/brand_architectural_signage_1797000231309.jpg',
+    src: '/images/brand_architectural_signage_1797000231309.jpg',
     caption: 'Architectural Signage',
   },
   {
-    src: '/src/assets/images/brand_stationery_flatlay_1797000230795.jpg',
+    src: '/images/brand_stationery_flatlay_1797000230795.jpg',
     caption: 'Tactile Stationery',
   },
   {
-    src: '/src/assets/images/brand_editorial_packaging_1797000230998.jpg',
+    src: '/images/brand_editorial_packaging_1797000230998.jpg',
     caption: 'Editorial Packaging',
   },
 ];
